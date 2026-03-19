@@ -1,0 +1,29 @@
+dbt_snowflake_demo:
+  target: dev
+  outputs:
+
+    # --- Development (your personal sandbox schema) ---
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: TRANSFORMER
+      database: ANALYTICS
+      warehouse: TRANSFORMING_WH
+      schema: "dbt_{{ env_var('DBT_USER', 'dev') }}"   # e.g. dbt_alice — your sandbox
+      threads: 4
+      client_session_keep_alive: false
+
+    # --- Production ---
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: TRANSFORMER
+      database: ANALYTICS
+      warehouse: TRANSFORMING_WH
+      schema: staging       # overridden per-model by generate_schema_name macro
+      threads: 8
+      client_session_keep_alive: false

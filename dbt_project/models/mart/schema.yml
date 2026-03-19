@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      Business-facing fact table joining orders with customer attributes.
+      One row per order. Consumed by BI tools and dashboards.
+      Materialised as a table for query performance.
+    columns:
+      - name: order_id
+        description: "Primary key — unique per row."
+        tests:
+          - unique
+          - not_null
+
+      - name: order_date
+        tests:
+          - not_null
+
+      - name: amount
+        description: "Order total in USD. May be null for orders where amount was not recorded at source."
+
+      - name: customer_id
+        tests:
+          - not_null
+
+      - name: country
+        tests:
+          - not_null
+
+      - name: segment
+        tests:
+          - accepted_values:
+              values: ['enterprise', 'smb']
+
+  - name: fct_orders_incremental
+    description: >
+      Incremental version of fct_orders. On first run it performs a full build
+      identical to fct_orders. On subsequent runs dbt injects a WHERE filter so
+      Snowflake only processes rows with an order_date newer than the latest date
+      already in the table — dramatically reducing compute and cost at scale.
+      Uses unique_key=order_id so late-arriving updates MERGE rather than INSERT.
+    columns:
+      - name: order_id
+        description: "Primary key — used as the unique_key for MERGE on incremental runs."
+        tests:
+          - unique
+          - not_null
+
+      - name: order_date
+        tests:
+          - not_null
+
+      - name: amount
+        description: "Order total in USD."
+
+      - name: customer_id
+        tests:
+          - not_null
+
+      - name: country
+        tests:
+          - not_null
+
+      - name: segment
+        tests:
+          - accepted_values:
+              values: ['enterprise', 'smb']
